@@ -1,0 +1,403 @@
+{% extends "base.html" %}
+{% block title %}Listas de ingreso (CLIPS){% endblock %}
+
+{% block extra_head %}
+<style>
+  .table-listas {
+    min-width: 1200px;
+  }
+  .table-listas th,
+  .table-listas td {
+    white-space: nowrap;
+  }
+  @media print {
+    .no-print { display: none !important; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2>Listas de ingreso generadas con CLIPS</h2>
+  <button class="btn btn-outline-secondary no-print" onclick="window.print()">Imprimir</button>
+</div>
+
+<div class="row mb-3 no-print">
+  <div class="col-md-4">
+    <div class="card border-success">
+      <div class="card-body">
+        <h6 class="card-title mb-1">Examen de ingreso</h6>
+        <p class="mb-0">
+          Ingresan: <strong>{{ stats['examen']['ingresan'] }}</strong> /
+          Total: <strong>{{ stats['examen']['total'] }}</strong>
+        </p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4 mt-2 mt-md-0">
+    <div class="card border-info">
+      <div class="card-body">
+        <h6 class="card-title mb-1">Curso preuniversitario / PSA</h6>
+        <p class="mb-0">
+          Ingresan: <strong>{{ stats['preuniversitario']['ingresan'] }}</strong> /
+          Total: <strong>{{ stats['preuniversitario']['total'] }}</strong>
+        </p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4 mt-2 mt-md-0">
+    <div class="card border-warning">
+      <div class="card-body">
+        <h6 class="card-title mb-1">Ingreso directo / convenio</h6>
+        <p class="mb-0">
+          Ingresan: <strong>{{ stats['directo']['ingresan'] }}</strong> /
+          Total: <strong>{{ stats['directo']['total'] }}</strong>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<ul class="nav nav-tabs no-print" id="tabModalidad" role="tablist">
+  <li class="nav-item" role="presentation">
+    <button class="nav-link active" id="tab-todos" data-bs-toggle="tab"
+            data-bs-target="#pane-todos" type="button" role="tab">
+      Todos
+    </button>
+  </li>
+  <li class="nav-item" role="presentation">
+    <button class="nav-link" id="tab-examen" data-bs-toggle="tab"
+            data-bs-target="#pane-examen" type="button" role="tab">
+      Examen de ingreso
+    </button>
+  </li>
+  <li class="nav-item" role="presentation">
+    <button class="nav-link" id="tab-pre" data-bs-toggle="tab"
+            data-bs-target="#pane-pre" type="button" role="tab">
+      Curso preuniversitario / PSA
+    </button>
+  </li>
+  <li class="nav-item" role="presentation">
+    <button class="nav-link" id="tab-directo" data-bs-toggle="tab"
+            data-bs-target="#pane-directo" type="button" role="tab">
+      Ingreso directo / convenio
+    </button>
+  </li>
+</ul>
+
+<div class="tab-content mt-3" id="tabModalidadContent">
+  <!-- TODOS -->
+  <div class="tab-pane fade show active" id="pane-todos" role="tabpanel">
+    <div class="table-responsive">
+      <table class="table table-striped table-bordered table-listas">
+        <thead class="table-light">
+          <tr>
+            <th>#</th>
+            <th>Nombre</th>
+            <th>Unidad educativa</th>
+            <th>Carrera</th>
+            <th>Turno</th>
+            <th>Gestión</th>
+            <th>Modalidad</th>
+            <th>Docs</th>
+            <th>Depósito</th>
+            <th>Nota</th>
+            <th>Ingreso</th>
+            <th>Inscripción</th>
+            <th>Estado académico</th>
+            <th>Fecha</th>
+            <th class="no-print">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for ins in inscripciones %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ ins.full_name }}</td>
+            <td>{{ ins.ue_origin }}</td>
+            <td>{{ ins.career }}</td>
+            <td>{{ ins.turno }}</td>
+            <td>{{ ins.gestion }}</td>
+            <td>{{ ins.modalidad }}</td>
+            <td>{{ ins.documentos }}</td>
+            <td>{{ ins.deposito }}</td>
+            <td>{{ "%.1f"|format(ins.nota or 0) }}</td>
+            <td>
+              {% if ins.ingreso == 'si' %}
+                <span class="badge bg-success">INGRESA</span>
+              {% else %}
+                <span class="badge bg-danger">NO INGRESA</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if ins.inscripcion == 'si' %}
+                <span class="badge bg-success">INSCRITO</span>
+              {% else %}
+                <span class="badge bg-danger">NO INSCRITO</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if ins.estado_academico == 'APROBADO' %}
+                <span class="badge bg-success">APROBADO</span>
+              {% else %}
+                <span class="badge bg-danger">REPROBADO</span>
+              {% endif %}
+            </td>
+            <td>{{ ins.created_at[:19] }}</td>
+            <td class="no-print">
+              <div class="d-flex gap-2">
+                <a href="{{ url_for('editar_inscripcion', ins_id=ins.id) }}"
+                   class="btn btn-sm btn-warning">Editar</a>
+                <form method="POST"
+                      action="{{ url_for('eliminar_inscripcion', ins_id=ins.id) }}"
+                      onsubmit="return confirm('¿Seguro que deseas eliminar esta inscripción?');">
+                  <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- EXAMEN -->
+  <div class="tab-pane fade" id="pane-examen" role="tabpanel">
+    <div class="table-responsive">
+      <table class="table table-striped table-bordered table-listas">
+        <thead class="table-light">
+          <tr>
+            <th>#</th>
+            <th>Nombre</th>
+            <th>Unidad educativa</th>
+            <th>Carrera</th>
+            <th>Turno</th>
+            <th>Gestión</th>
+            <th>Docs</th>
+            <th>Depósito</th>
+            <th>Nota</th>
+            <th>Ingreso</th>
+            <th>Inscripción</th>
+            <th>Estado académico</th>
+            <th>Fecha</th>
+            <th class="no-print">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% set idx = 0 %}
+          {% for ins in inscripciones %}
+            {% if ins.modalidad == 'examen' %}
+              {% set idx = idx + 1 %}
+              <tr>
+                <td>{{ idx }}</td>
+                <td>{{ ins.full_name }}</td>
+                <td>{{ ins.ue_origin }}</td>
+                <td>{{ ins.career }}</td>
+                <td>{{ ins.turno }}</td>
+                <td>{{ ins.gestion }}</td>
+                <td>{{ ins.documentos }}</td>
+                <td>{{ ins.deposito }}</td>
+                <td>{{ "%.1f"|format(ins.nota or 0) }}</td>
+                <td>
+                  {% if ins.ingreso == 'si' %}
+                    <span class="badge bg-success">INGRESA</span>
+                  {% else %}
+                    <span class="badge bg-danger">NO INGRESA</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if ins.inscripcion == 'si' %}
+                    <span class="badge bg-success">INSCRITO</span>
+                  {% else %}
+                    <span class="badge bg-danger">NO INSCRITO</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if ins.estado_academico == 'APROBADO' %}
+                    <span class="badge bg-success">APROBADO</span>
+                  {% else %}
+                    <span class="badge bg-danger">REPROBADO</span>
+                  {% endif %}
+                </td>
+                <td>{{ ins.created_at[:19] }}</td>
+                <td class="no-print">
+                  <div class="d-flex gap-2">
+                    <a href="{{ url_for('editar_inscripcion', ins_id=ins.id) }}"
+                       class="btn btn-sm btn-warning">Editar</a>
+                    <form method="POST"
+                          action="{{ url_for('eliminar_inscripcion', ins_id=ins.id) }}"
+                          onsubmit="return confirm('¿Seguro que deseas eliminar esta inscripción?');">
+                      <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% endif %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- PREUNIVERSITARIO -->
+  <div class="tab-pane fade" id="pane-pre" role="tabpanel">
+    <div class="table-responsive">
+      <table class="table table-striped table-bordered table-listas">
+        <thead class="table-light">
+          <tr>
+            <th>#</th>
+            <th>Nombre</th>
+            <th>Unidad educativa</th>
+            <th>Carrera</th>
+            <th>Turno</th>
+            <th>Gestión</th>
+            <th>Docs</th>
+            <th>Depósito</th>
+            <th>Nota</th>
+            <th>Ingreso</th>
+            <th>Inscripción</th>
+            <th>Estado académico</th>
+            <th>Fecha</th>
+            <th class="no-print">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% set idx = 0 %}
+          {% for ins in inscripciones %}
+            {% if ins.modalidad == 'preuniversitario' %}
+              {% set idx = idx + 1 %}
+              <tr>
+                <td>{{ idx }}</td>
+                <td>{{ ins.full_name }}</td>
+                <td>{{ ins.ue_origin }}</td>
+                <td>{{ ins.career }}</td>
+                <td>{{ ins.turno }}</td>
+                <td>{{ ins.gestion }}</td>
+                <td>{{ ins.documentos }}</td>
+                <td>{{ ins.deposito }}</td>
+                <td>{{ "%.1f"|format(ins.nota or 0) }}</td>
+                <td>
+                  {% if ins.ingreso == 'si' %}
+                    <span class="badge bg-success">INGRESA</span>
+                  {% else %}
+                    <span class="badge bg-danger">NO INGRESA</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if ins.inscripcion == 'si' %}
+                    <span class="badge bg-success">INSCRITO</span>
+                  {% else %}
+                    <span class="badge bg-danger">NO INSCRITO</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if ins.estado_academico == 'APROBADO' %}
+                    <span class="badge bg-success">APROBADO</span>
+                  {% else %}
+                    <span class="badge bg-danger">REPROBADO</span>
+                  {% endif %}
+                </td>
+                <td>{{ ins.created_at[:19] }}</td>
+                <td class="no-print">
+                  <div class="d-flex gap-2">
+                    <a href="{{ url_for('editar_inscripcion', ins_id=ins.id) }}"
+                       class="btn btn-sm btn-warning">Editar</a>
+                    <form method="POST"
+                          action="{{ url_for('eliminar_inscripcion', ins_id=ins.id) }}"
+                          onsubmit="return confirm('¿Seguro que deseas eliminar esta inscripción?');">
+                      <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% endif %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- DIRECTO -->
+  <div class="tab-pane fade" id="pane-directo" role="tabpanel">
+    <div class="table-responsive">
+      <table class="table table-striped table-bordered table-listas">
+        <thead class="table-light">
+          <tr>
+            <th>#</th>
+            <th>Nombre</th>
+            <th>Unidad educativa</th>
+            <th>Carrera</th>
+            <th>Turno</th>
+            <th>Gestión</th>
+            <th>Docs</th>
+            <th>Certificado</th>
+            <th>Ingreso</th>
+            <th>Inscripción</th>
+            <th>Estado académico</th>
+            <th>Fecha</th>
+            <th class="no-print">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% set idx = 0 %}
+          {% for ins in inscripciones %}
+            {% if ins.modalidad == 'directo' %}
+              {% set idx = idx + 1 %}
+              <tr>
+                <td>{{ idx }}</td>
+                <td>{{ ins.full_name }}</td>
+                <td>{{ ins.ue_origin }}</td>
+                <td>{{ ins.career }}</td>
+                <td>{{ ins.turno }}</td>
+                <td>{{ ins.gestion }}</td>
+                <td>{{ ins.documentos }}</td>
+                <td>
+                  {% if ins.documentos == 'si' %}
+                    ✔ Docs ok
+                  {% else %}
+                    ✖ Faltan docs
+                  {% endif %}
+                </td>
+                <td>
+                  {% if ins.ingreso == 'si' %}
+                    <span class="badge bg-success">INGRESA</span>
+                  {% else %}
+                    <span class="badge bg-danger">NO INGRESA</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if ins.inscripcion == 'si' %}
+                    <span class="badge bg-success">INSCRITO</span>
+                  {% else %}
+                    <span class="badge bg-danger">NO INSCRITO</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if ins.estado_academico == 'APROBADO' %}
+                    <span class="badge bg-success">APROBADO</span>
+                  {% else %}
+                    <span class="badge bg-danger">REPROBADO</span>
+                  {% endif %}
+                </td>
+                <td>{{ ins.created_at[:19] }}</td>
+                <td class="no-print">
+                  <div class="d-flex gap-2">
+                    <a href="{{ url_for('editar_inscripcion', ins_id=ins.id) }}"
+                       class="btn btn-sm btn-warning">Editar</a>
+                    <form method="POST"
+                          action="{{ url_for('eliminar_inscripcion', ins_id=ins.id) }}"
+                          onsubmit="return confirm('¿Seguro que deseas eliminar esta inscripción?');">
+                      <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% endif %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

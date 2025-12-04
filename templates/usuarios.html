@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Gestión de usuarios{% endblock %}
+
+{% block content %}
+<h2>Gestión de usuarios y roles</h2>
+<p class="text-muted">
+  El usuario <strong>admin</strong> es el SUPER ADMIN creado por defecto.
+  Aquí puedes cambiar el rol de cualquier usuario entre <em>admin</em> y <em>student</em>.
+</p>
+
+<div class="row mb-3">
+  <div class="col-md-6">
+    <label class="form-label">Buscar usuario</label>
+    <input type="text" id="buscadorUsuarios" class="form-control"
+           placeholder="Escribe el nombre o el usuario">
+  </div>
+</div>
+
+<div class="table-responsive">
+  <table id="tablaUsuarios" class="table table-striped table-bordered align-middle">
+    <thead class="table-light">
+      <tr>
+        <th>ID</th>
+        <th>Nombre</th>
+        <th>Usuario</th>
+        <th>Rol actual</th>
+        <th>Cambiar rol</th>
+        <th>Creado</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td>{{ u.id }}</td>
+        <td>{{ u.name }}</td>
+        <td>{{ u.username }}</td>
+        <td>{{ u.role }}</td>
+        <td>
+          <form method="POST" action="{{ url_for('gestionar_usuarios') }}" class="d-flex gap-2">
+            <input type="hidden" name="user_id" value="{{ u.id }}">
+            <select name="role" class="form-select form-select-sm">
+              <option value="student" {% if u.role == 'student' %}selected{% endif %}>student</option>
+              <option value="admin" {% if u.role == 'admin' %}selected{% endif %}>admin</option>
+            </select>
+            <button type="submit" class="btn btn-sm btn-primary">Guardar</button>
+          </form>
+        </td>
+        <td>{{ u.created_at[:19] }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const input = document.getElementById('buscadorUsuarios');
+  const table = document.getElementById('tablaUsuarios');
+  if (!input || !table) return;
+
+  input.addEventListener('keyup', function () {
+    const filter = input.value.toLowerCase();
+    const rows = table.getElementsByTagName('tr');
+    for (let i = 1; i < rows.length; i++) {
+      const rowText = rows[i].textContent.toLowerCase();
+      rows[i].style.display = rowText.includes(filter) ? '' : 'none';
+    }
+  });
+});
+</script>
+{% endblock %}

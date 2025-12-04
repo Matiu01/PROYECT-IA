@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+{% block title %}Formulario de inscripción UPEA{% endblock %}
+
+{% block content %}
+{% set edit_mode = inscripcion is defined %}
+<div class="row justify-content-center">
+  <div class="col-lg-10">
+    <div class="card shadow-sm">
+      <div class="card-header bg-primary text-white">
+        {% if edit_mode %}Editar inscripción{% else %}Nueva inscripción UPEA{% endif %}
+      </div>
+      <div class="card-body">
+        <form method="POST"
+              action="{{ edit_mode and url_for('editar_inscripcion', ins_id=inscripcion.id) or url_for('nueva_inscripcion') }}"
+              enctype="multipart/form-data">
+
+          <!-- DATOS PERSONALES -->
+          <h5 class="mb-3">Datos personales</h5>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Nombre completo</label>
+              <input type="text" name="full_name" class="form-control" required
+                     value="{{ edit_mode and inscripcion.full_name or '' }}">
+            </div>
+            <div class="col-md-3 mb-3">
+              <label class="form-label">Cédula de identidad</label>
+              <input type="text" name="ci" class="form-control"
+                     value="{{ edit_mode and inscripcion.ci or '' }}">
+            </div>
+            <div class="col-md-3 mb-3">
+              <label class="form-label">Expedido en</label>
+              <input type="text" name="ci_exp" class="form-control" placeholder="Ej: LP, CB, OR, etc."
+                     value="{{ edit_mode and inscripcion.ci_exp or '' }}">
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-4 mb-3">
+              <label class="form-label">Fecha de nacimiento</label>
+              <input type="date" name="birth_date" class="form-control"
+                     value="{{ edit_mode and inscripcion.birth_date or '' }}">
+            </div>
+            <div class="col-md-4 mb-3">
+              <label class="form-label">Celular</label>
+              <input type="text" name="phone" class="form-control"
+                     value="{{ edit_mode and inscripcion.phone or '' }}">
+            </div>
+            <div class="col-md-4 mb-3">
+              <label class="form-label">Correo electrónico</label>
+              <input type="email" name="email" class="form-control"
+                     value="{{ edit_mode and inscripcion.email or '' }}">
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Dirección</label>
+            <input type="text" name="address" class="form-control"
+                   value="{{ edit_mode and inscripcion.address or '' }}">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Unidad educativa de egreso</label>
+            <input type="text" name="ue_origin" class="form-control"
+                   value="{{ edit_mode and inscripcion.ue_origin or '' }}">
+          </div>
+
+          <!-- DATOS ACADÉMICOS -->
+          <h5 class="mt-4 mb-3">Datos académicos</h5>
+          <div class="row">
+            <div class="col-md-5 mb-3">
+              <label class="form-label">Carrera a la que postula</label>
+              <input type="text" name="career" class="form-control"
+                     value="{{ edit_mode and inscripcion.career or '' }}">
+            </div>
+            <div class="col-md-3 mb-3">
+              <label class="form-label">Turno</label>
+              <select name="turno" class="form-select">
+                {% set turno_actual = edit_mode and inscripcion.turno or '' %}
+                <option value="">Seleccione...</option>
+                <option value="Mañana" {% if turno_actual == 'Mañana' %}selected{% endif %}>Mañana</option>
+                <option value="Tarde" {% if turno_actual == 'Tarde' %}selected{% endif %}>Tarde</option>
+                <option value="Noche" {% if turno_actual == 'Noche' %}selected{% endif %}>Noche</option>
+              </select>
+            </div>
+            <div class="col-md-2 mb-3">
+              <label class="form-label">Gestión</label>
+              <input type="text" name="gestion" class="form-control" placeholder="Ej: 2025"
+                     value="{{ edit_mode and inscripcion.gestion or '' }}">
+            </div>
+
+            {% if session.get('role') == 'admin' %}
+            <div class="col-md-2 mb-3">
+              <label class="form-label">Nota (examen)</label>
+              <input type="number" name="nota" class="form-control" min="0" max="100" step="0.1"
+                     value="{{ edit_mode and inscripcion.nota or 0 }}">
+            </div>
+            {% endif %}
+          </div>
+
+          <div class="row">
+            <div class="col-md-4 mb-3">
+              <label class="form-label">Modalidad de ingreso</label>
+              {% set mod_actual = edit_mode and inscripcion.modalidad or '' %}
+              <select name="modalidad" class="form-select" required>
+                <option value="examen" {% if mod_actual == 'examen' %}selected{% endif %}>Examen de ingreso</option>
+                <option value="preuniversitario" {% if mod_actual == 'preuniversitario' %}selected{% endif %}>
+                  Curso preuniversitario / PSA
+                </option>
+                <option value="directo" {% if mod_actual == 'directo' %}selected{% endif %}>
+                  Ingreso directo / convenio / traslado
+                </option>
+              </select>
+            </div>
+            <div class="col-md-4 mb-3">
+              <label class="form-label">Documentos completos</label>
+              {% set docs_actual = edit_mode and inscripcion.documentos or 'si' %}
+              <select name="documentos" class="form-select" required>
+                <option value="si" {% if docs_actual == 'si' %}selected{% endif %}>Sí (CI, título, etc.)</option>
+                <option value="no" {% if docs_actual == 'no' %}selected{% endif %}>No</option>
+              </select>
+            </div>
+            <div class="col-md-4 mb-3">
+              <label class="form-label">Depósito bancario</label>
+              {% set dep_actual = edit_mode and inscripcion.deposito or 'si' %}
+              <select name="deposito" class="form-select" required>
+                <option value="si" {% if dep_actual == 'si' %}selected{% endif %}>Sí (Banco Unión / otro)</option>
+                <option value="no" {% if dep_actual == 'no' %}selected{% endif %}>No</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- ARCHIVOS -->
+          <h5 class="mt-4 mb-3">Archivos</h5>
+          <div class="row">
+            <div class="col-md-4 mb-3">
+              <label class="form-label">Foto de carnet (imagen o PDF)</label>
+              <input type="file" name="foto_carnet" class="form-control">
+              {% if edit_mode and inscripcion.foto_carnet %}
+                <input type="hidden" name="foto_carnet_actual" value="{{ inscripcion.foto_carnet }}">
+                <small>Archivo actual:
+                  <a href="{{ url_for('uploaded_file', filename=inscripcion.foto_carnet) }}" target="_blank">
+                    Ver carnet
+                  </a>
+                </small>
+              {% endif %}
+            </div>
+            <div class="col-md-4 mb-3">
+              <label class="form-label">Comprobante de depósito (imagen o PDF)</label>
+              <input type="file" name="foto_deposito" class="form-control">
+              {% if edit_mode and inscripcion.foto_deposito %}
+                <input type="hidden" name="foto_deposito_actual" value="{{ inscripcion.foto_deposito }}">
+                <small>Archivo actual:
+                  <a href="{{ url_for('uploaded_file', filename=inscripcion.foto_deposito) }}" target="_blank">
+                    Ver depósito
+                  </a>
+                </small>
+              {% endif %}
+            </div>
+            <div class="col-md-4 mb-3">
+              <label class="form-label">Certificado de ingreso directo</label>
+              <input type="file" name="foto_certificado" class="form-control">
+              <small class="text-muted">
+                Solo para casos de <strong>ingreso directo</strong> o convenio.
+              </small><br>
+              {% if edit_mode and inscripcion.foto_certificado %}
+                <input type="hidden" name="foto_certificado_actual" value="{{ inscripcion.foto_certificado }}">
+                <small>Archivo actual:
+                  <a href="{{ url_for('uploaded_file', filename=inscripcion.foto_certificado) }}" target="_blank">
+                    Ver certificado
+                  </a>
+                </small>
+              {% endif %}
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary w-100 mt-3">
+            {% if edit_mode %}Guardar cambios{% else %}Guardar inscripción{% endif %}
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

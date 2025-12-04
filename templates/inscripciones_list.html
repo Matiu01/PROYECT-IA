@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}Listado de inscritos{% endblock %}
+
+{% block extra_head %}
+<style>
+  .table-inscripciones {
+    min-width: 1300px;
+  }
+  .table-inscripciones th,
+  .table-inscripciones td {
+    white-space: nowrap;
+  }
+  @media print {
+    .no-print { display: none !important; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2>Listado general de inscripciones UPEA</h2>
+  <button class="btn btn-outline-secondary no-print" onclick="window.print()">Imprimir</button>
+</div>
+
+<div class="row mb-3 no-print">
+  <div class="col-md-6">
+    <label class="form-label">Buscar estudiante / carrera / gestión</label>
+    <input type="text" id="buscadorInscripciones" class="form-control"
+           placeholder="Escribe el nombre del estudiante, carrera, gestión, etc.">
+  </div>
+</div>
+
+<div class="table-responsive">
+  <table id="tablaInscripciones" class="table table-striped table-bordered table-inscripciones">
+    <thead class="table-light">
+      <tr>
+        <th>#</th>
+        <th>Nombre</th>
+        <th class="{% if session.get('role') != 'admin' %}d-none{% endif %}">CI</th>
+        <th>Carrera</th>
+        <th class="{% if session.get('role') != 'admin' %}d-none{% endif %}">Turno</th>
+        <th>Gestión</th>
+        <th class="{% if session.get('role') != 'admin' %}d-none{% endif %}">Modalidad</th>
+        <th class="{% if session.get('role') != 'admin' %}d-none{% endif %}">Docs</th>
+        <th class="{% if session.get('role') != 'admin' %}d-none{% endif %}">Depósito</th>
+        <th>Nota (examen)</th>
+        <th>Ingreso</th>
+        <th>Inscripción</th>
+        <th>Estado acad.</th>
+        <th class="{% if session.get('role') != 'admin' %}d-none{% endif %}">Archivos</th>
+        {% if session.get('role') == 'admin' %}
+        <th class="no-print">Acciones</th>
+        {% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for ins in inscripciones %}
+      <tr>
+        <td>{{ loop.index }}</td>
+        <td>{{ ins.full_name }}</td>
+        <td class="{% if session.get('role') != 'admin' %}d-none{% endif %}">{{ ins.ci }}</td>
+        <td>{{ ins.career }}</td>
+        <td class="{% if session.get('role') != 'admin' %}d-none{% endif %}">{{ ins.turno }}</td>
+        <td>{{ ins.gestion }}</td>
+        <td class="{% if session.get('role') != 'admin' %}d-none{% endif %}">{{ ins.modalidad }}</td>
+        <td class="{% if session.get('role') != 'admin' %}d-none{% endif %}">{{ ins.documentos }}</td>
+        <td class="{% if session.get('role') != 'admin' %}d-none{% endif %}">{{ ins.deposito }}</td>
+
+        <td>{{ "%.1f"|format(ins.nota or 0) }}</td>
+
+        <td>
+          {% if ins.ingreso == 'si' %}
+            <span class="badge bg-success">SI</span>
+          {% else %}
+            <span class="badge bg-danger">NO</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if ins.inscripcion == 'si' %}
+            <span class="badge bg-success">SI</span>
+          {% else %}
+            <span class="badge bg-danger">NO</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if ins.estado_academico == 'APROBADO' %}
+            <span class="badge bg-success">APROBADO</span>
+          {% else %}
+            <span class="badge bg-danger">REPROBADO</span>
+          {% endif %}
+        </td>
+        <td class="{% if session.get('role') != 'admin' %}d-none{% endif %}">
+          {% if ins.foto_carnet %}
+            <a href="{{ url_for('uploaded_file', filename=ins.foto_carnet) }}" target="_blank">Carnet</a><br>
+          {% endif %}
+          {% if ins.foto_deposito %}
+            <a href="{{ url_for('uploaded_file', filename=ins.foto_deposito) }}" target="_blank">Depósito</a><br>
+          {% endif %}
+          {% if ins.foto_certificado %}
+            <a href="{{ url_for('uploaded_file', filename=ins.foto_certificado) }}" target="_blank">Certificado</a>
+          {% endif %}
+        </td>
+
+        {% if session.get('role') == 'admin' %}
+        <td class="no-print">
+          <a href="{{ url_for('editar_inscripcion', ins_id=ins.id) }}" class="btn btn-sm btn-warning mb-1">Editar</a>
+          <form method="POST" action="{{ url_for('eliminar_inscripcion', ins_id=ins.id) }}" style="display:inline-block"
+                onsubmit="return confirm('¿Seguro que deseas eliminar esta inscripción?');">
+            <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+          </form>
+        </td>
+        {% endif %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const input = document.getElementById('buscadorInscripciones');
+  const table = document.getElementById('tablaInscripciones');
+  if (!input || !table) return;
+
+  input.addEventListener('keyup', function () {
+    const filter = input.value.toLowerCase();
+    const rows = table.getElementsByTagName('tr');
+    for (let i = 1; i < rows.length; i++) {
+      const rowText = rows[i].textContent.toLowerCase();
+      rows[i].style.display = rowText.includes(filter) ? '' : 'none';
+    }
+  });
+});
+</script>
+{% endblock %}

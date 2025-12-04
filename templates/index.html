@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Sistema Experto de Inscripción Escolar</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Bootstrap CDN para que se vea bonito -->
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  />
+</head>
+<body class="bg-light">
+  <div class="container py-4">
+    <h1 class="mb-3 text-center">Sistema Experto de Inscripción Escolar</h1>
+    <p class="text-center text-muted">
+      Basado en reglas tipo CLIPS integradas con Python (clipspy) y Flask.
+    </p>
+
+    <div class="row">
+      <div class="col-lg-6 mx-auto">
+        <div class="card shadow-sm mb-4">
+          <div class="card-header bg-primary text-white">
+            Datos del estudiante
+          </div>
+          <div class="card-body">
+            <form method="POST" action="/">
+              <div class="mb-3">
+                <label class="form-label">Nombre del estudiante</label>
+                <input
+                  type="text"
+                  name="nombre"
+                  class="form-control"
+                  placeholder="Ej: Juan Pérez"
+                  required
+                />
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Curso / Paralelo</label>
+                <input
+                  type="text"
+                  name="curso"
+                  class="form-control"
+                  placeholder="Ej: 6to de Secundaria B"
+                />
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Modalidad de ingreso</label>
+                <select name="modalidad" class="form-select" required>
+                  <option value="examen">Examen</option>
+                  <option value="preuniversitario">Preuniversitario</option>
+                  <option value="directo">Directo</option>
+                </select>
+                <div class="form-text">
+                  Esta información se usa en la plantilla <strong>modalidad</strong>.
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">¿Presentó todos los documentos?</label>
+                <select name="documentos" class="form-select" required>
+                  <option value="si">Sí</option>
+                  <option value="no">No</option>
+                </select>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">¿Realizó el depósito bancario?</label>
+                <select name="deposito" class="form-select" required>
+                  <option value="si">Sí</option>
+                  <option value="no">No</option>
+                </select>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Nota final del año</label>
+                <input
+                  type="number"
+                  name="nota"
+                  class="form-control"
+                  min="0"
+                  max="100"
+                  step="0.1"
+                  placeholder="Ej: 75"
+                  required
+                />
+                <div class="form-text">
+                  Aprobado si la nota es mayor o igual a 51.
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary w-100">
+                Evaluar inscripción
+              </button>
+            </form>
+          </div>
+        </div>
+
+        {% if resultado %}
+        <div class="card shadow-sm">
+          <div class="card-header bg-success text-white">
+            Resultado del Sistema Experto
+          </div>
+          <div class="card-body">
+            <p><strong>Estudiante:</strong> {{ resultado.nombre }}</p>
+            <p><strong>Curso:</strong> {{ resultado.curso }}</p>
+            <p><strong>Modalidad:</strong> {{ resultado.modalidad }}</p>
+            <p><strong>Documentos:</strong> {{ resultado.documentos }}</p>
+            <p><strong>Depósito:</strong> {{ resultado.deposito }}</p>
+            <p><strong>Nota final:</strong> {{ resultado.nota }}</p>
+            <hr />
+            <p>
+              <strong>Ingreso (según reglas CLIPS):</strong>
+              {% if resultado.ingreso == 'si' %}
+                <span class="text-success">INGRESA</span>
+              {% else %}
+                <span class="text-danger">NO INGRESA</span>
+              {% endif %}
+            </p>
+            <p>
+              <strong>Inscripción (según requisitos):</strong>
+              {% if resultado.inscripcion == 'si' %}
+                <span class="text-success">PUEDE INSCRIBIRSE ✅</span>
+              {% else %}
+                <span class="text-danger">NO PUEDE INSCRIBIRSE ❌</span>
+              {% endif %}
+            </p>
+            <p>
+              <strong>Estado académico (nota):</strong>
+              {% if resultado.estado_academico == 'APROBADO' %}
+                <span class="text-success">APROBADO ✅</span>
+              {% else %}
+                <span class="text-danger">REPROBADO ❌</span>
+              {% endif %}
+            </p>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
